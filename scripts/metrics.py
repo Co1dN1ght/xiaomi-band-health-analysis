@@ -52,10 +52,11 @@ def trend(xs):
     if not var:
         return result
     result['p_approx'] = erfc(max(0, abs(score) - 1) / sqrt(2 * var))
-    half = n // 2
-    a, b = xs[:half], xs[-half:]
-    pooled = sqrt((variance(a) + variance(b)) / 2)
-    result['d_late_minus_early'] = (fmean(b) - fmean(a)) / pooled if pooled else None
+    if n >= 4:
+        half = n // 2
+        a, b = xs[:half], xs[-half:]
+        pooled = sqrt((variance(a) + variance(b)) / 2)
+        result['d_late_minus_early'] = (fmean(b) - fmean(a)) / pooled if pooled else None
     if n >= 14:
         rng = Random(42)
         means = sorted(fmean(rng.choices(xs, k=n)) for _ in range(1000))

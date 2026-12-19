@@ -35,6 +35,16 @@ python3 -B scripts/extract.py ../mihealth.db --tz Asia/Shanghai > "$work/summary
 
 已知身高可加 `--height-cm` 和厘米数。脚本只做提取与统计，**中文解读由加载技能的 AI 完成**。Word 导出需要支持 Markdown 的 OfficeCLI，动态目录和分页可由 Word 或 LibreOffice 刷新。
 
+## 测试
+
+仓库自带合成数据测试，不需要真实健康数据，也不会读写个人数据库。测试覆盖多来源去重、本地日边界与夏令时、跨午夜睡眠、不完整睡眠、站立小时并集、目标日期、血氧夜间窗口、缺失/坏值、小样本统计和昼夜节律。运行：
+
+```bash
+python3 -B -m unittest discover -s tests -q
+```
+
+测试使用 Python 标准库，合成数据库在系统临时目录创建并在测试后清理。
+
 ## 数据与隐私
 
 本项目只支持上述 mihealth-api 结构的归档，不负责登录和同步。不同手环、固件或佩戴设置可能缺项。没有血压、血糖、心电或其他必要输入时不生成对应疾病分数；小米 HRV 不套用 SDNN 标准。心率覆盖是佩戴时间的代理，手环睡眠分期也有误差。

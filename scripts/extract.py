@@ -20,7 +20,14 @@ GOALS = {1: 'steps', 2: 'calories', 4: 'active_minutes'}
 
 
 def number(x, low=0, high=math.inf):
-    return type(x) in (int, float) and low <= x <= high and math.isfinite(x)
+    if type(x) not in (int, float):
+        return False
+    try:
+        if not math.isfinite(x):
+            return False
+    except (OverflowError, TypeError):
+        return False
+    return low <= x <= high
 
 
 def timestamp(x):
@@ -181,8 +188,8 @@ def archive(db, zone, height):
             days[day][k + '_n'] = len(xs)
             if k == 'weight' and height:
                 days[day]['bmi'] = days[day][k] / (height / 100) ** 2
-    for day, hours in stand.items():
-        days[day]['stand_hours'] = len(hours)
+    for day, stand_hours in stand.items():
+        days[day]['stand_hours'] = len(stand_hours)
     hr_hours = Counter(day for day, h in hourly)
     for day in days:
         days[day]['hr_hours'] = hr_hours[day]
@@ -193,8 +200,12 @@ def archive(db, zone, height):
     for s in sorted(sessions, key=lambda s: s['hours'], reverse=True):
         primary.setdefault(s['date'], s)
     nights = [primary[k] for k in sorted(primary)]
-    skipped['sleep:additional_episodes'] = len(sessions) - len(nights)
-    hours = {k: fmean(v) for k, v in hourly.items()}
+    if len(sessions) > len(nights):
+        skipped['sleep:additional_episodes'] = len(sessions) - len(nights)
+    # Keep rhythm on complete local days; partial first/last days bias the
+    # fixed day and night windows and break 24 h circadian assumptions.
+    hours = {k: fmean(v) for k, v in hourly.items()
+             if days[k[0]].get('coverage_proxy')}
     series = {}
     for key in ('steps', 'calories', 'heart_rate', 'spo2', 'stress', 'stand_hours',
                 'intensity_events', 'weight', 'bmi'):

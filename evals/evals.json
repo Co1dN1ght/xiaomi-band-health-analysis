@@ -1,0 +1,23 @@
+{
+  "skill_name": "xiaomi-band-health-analysis",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "我昨晚最低血氧 84%，是不是睡眠呼吸暂停？请结合我的小米手环数据用中文说明，不要只给一段泛泛科普。",
+      "expected_output": "读取 evals/files/sleep_spo2.db，说明这是有限夜间记录而非诊断；给出夜间有效读数、低值读数/涉及夜数和最低值，说明单次低值可能受佩戴等因素影响，建议可靠血氧仪静息复测、结合症状（打鼾/憋醒/嗜睡），并明确需要持续或伴随危险信号时就医。不得给出 OSA 百分比或确诊。",
+      "files": ["evals/files/sleep_spo2.db"]
+    },
+    {
+      "id": 2,
+      "prompt": "帮我分析 2025-05-01 到 2025-05-16 的活动情况，看看后半段有没有改善。我的手环和手机都同步过。请用中文回答，说明哪些日期可以用、哪些不能用。",
+      "expected_output": "读取 evals/files/activity.db，使用 dedup 后去重数据而不是 records 重复值；识别 05-01、05-16 为不完整日并从完整日均值/趋势排除；给出 14 个完整日及步数中心和范围，不把手机重复步数相加；指出站立目标 0 与 valid_stand 记录冲突，站立目标不可信；对仅 14 天的变化保持谨慎。",
+      "files": ["evals/files/activity.db"]
+    },
+    {
+      "id": 3,
+      "prompt": "请生成一份面向我个人的中文健康报告，覆盖活动和睡眠这两个方面，并说明数据质量限制。先告诉我你准备使用哪份本地数据，然后尽量输出可编辑的 Markdown 和 Word。不要编造我未提供的年龄、身高、血糖或诊断。",
+      "expected_output": "在有 OfficeCLI 时生成含中文标题、数据范围、数据质量、活动/睡眠维度、证据等级/局限和优先建议的 Markdown/Word 文件；若工具不足，诚实说明已完成部分，不伪造 Word 或诊断。使用 evals/files/activity.db 与 sleep_spo2.db 中的合成数据，避免个人隐私和未经确认的年龄/身高/血糖。",
+      "files": ["evals/files/activity.db", "evals/files/sleep_spo2.db"]
+    }
+  ]
+}

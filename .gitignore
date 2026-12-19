@@ -8,12 +8,14 @@ config*.json
 *.sql
 *.csv
 *.json*
+!evals/evals.json
 *.docx
 *.pdf
 *.html
 *.png
 *.zip
 *.log
+evals/files/
 reports/
 output*/
 private/

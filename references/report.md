@@ -31,6 +31,8 @@ officecli get "$f" /body --depth 1
 
 只有长报告需要目录。定位目录后的第一个正文标题（不要误选目录中的同名条目）。将实际返回的段落路径赋给 `heading`，用 `officecli set "$f" "$heading" --prop pageBreakBefore=true --prop keepNext=true --prop keepLines=true`。需要统一格式时对已存在的 `/styles/Heading1`、`Heading2`、`Heading3` 设置 `keepNext` 和 `keepLines`。不要给所有标题强制分页。已存在页脚就编辑现有页脚，不要重复添加。
 
+实测新建文档后直接 `officecli view "$f" text` 会看到 `Update field to see table of contents`；这本身通常还能通过 `officecli validate`，不能据此认为目录已刷新。必须在封面、分页和样式完成后刷新目录，再重新验证目录页码和正文。Linux 上仅做 `libreoffice --headless --convert-to pdf` 通常只生成预览，不会把动态目录回写到 DOCX。
+
 ## 实际遇到的问题及处理顺序
 
 - **标题留在目录页末**：查看 `officecli get "$f" "$heading" --depth 3`。分页符若在标题文字之后，只会把正文推走；移除那个错误分页符，再设置段前分页，或把现有 break run 移至最前端。`keepNext` 单独不能抵消硬分页。路径有时是 `p[@paraId=…]` 而不是 `p[数字]`，不要用固定编号或只匹配数字的正则。
